@@ -4,7 +4,7 @@ Aplicativo para Windows que salva a fala de um vídeo ou áudio em um arquivo `.
 
 ## Como usar
 
-1. Abra `Transcritor.exe` no Windows de 64 bits.
+1. Abra `Transcritor.exe` no Windows de 64 bits. Mantenha a pasta `_internal` ao lado do executável.
 2. Clique em **Selecionar…** e escolha o vídeo ou áudio, como MP4, MKV, MOV, MP3 ou WAV.
 3. Escolha o idioma falado ou deixe **Detectar automaticamente**. O texto é gerado no idioma original.
 4. Clique em **Transcrever…**, escolha onde salvar o `.txt` e aguarde a confirmação na janela.
@@ -23,7 +23,7 @@ python -m venv .venv
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-O executável fica em `dist\Transcritor.exe`. Ele inclui o Python e as bibliotecas de execução do aplicativo. Os modelos são baixados separadamente ao serem selecionados para transcrição.
+A compilação gera `dist\Transcritor\Transcritor.exe` e a pasta `dist\Transcritor\_internal`. A pasta `_internal` contém o Python e as bibliotecas de execução. Para mover o aplicativo para a raiz do repositório ou outro local, leve o `.exe` e a pasta `_internal` juntos. Os modelos são baixados separadamente ao serem selecionados para transcrição.
 
 Para executar a interface a partir do código-fonte, instale `requirements.txt` no ambiente virtual e execute:
 
