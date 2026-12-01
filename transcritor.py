@@ -13,6 +13,7 @@ IDIOMAS = {
     "Inglês": "en",
     "Espanhol": "es",
 }
+FORMATOS = {"TXT": ".txt", "JSON": ".json"}
 
 
 class Transcritor:
@@ -21,6 +22,7 @@ class Transcritor:
         self.arquivo = tk.StringVar()
         self.modelo = tk.StringVar(value="base")
         self.idioma = tk.StringVar(value="Detectar automaticamente")
+        self.formato = tk.StringVar(value="TXT")
         self.status = tk.StringVar(value="Selecione um vídeo ou áudio para começar.")
         self.resultados = SimpleQueue()
         self.ocupado = False
@@ -52,7 +54,13 @@ class Transcritor:
             opcoes, textvariable=self.idioma, values=tuple(IDIOMAS), width=24,
             state="readonly",
         )
-        idioma.grid(row=1, column=1, pady=(4, 0))
+        idioma.grid(row=1, column=1, padx=(0, 20), pady=(4, 0))
+        ttk.Label(opcoes, text="Formato de saída").grid(row=0, column=2, sticky="w")
+        formato = ttk.Combobox(
+            opcoes, textvariable=self.formato, values=tuple(FORMATOS), width=10,
+            state="readonly",
+        )
+        formato.grid(row=1, column=2, sticky="w", pady=(4, 0))
 
         iniciar = ttk.Button(painel, text="Transcrever…", command=self.iniciar)
         iniciar.grid(row=3, column=1, sticky="ew")
@@ -61,7 +69,7 @@ class Transcritor:
         ttk.Label(painel, textvariable=self.status, wraplength=500).grid(
             row=4, column=0, columnspan=2, sticky="w", pady=(10, 0)
         )
-        self.controles = (caminho, procurar, modelo, idioma, iniciar)
+        self.controles = (caminho, procurar, modelo, idioma, formato, iniciar)
 
     def selecionar(self):
         caminho = filedialog.askopenfilename(
@@ -84,12 +92,20 @@ class Transcritor:
             )
             return
 
-        destino = filedialog.asksaveasfilename(
-            parent=self.janela, title="Salvar transcrição", defaultextension=".txt",
-            initialdir=str(origem.parent), initialfile=f"{origem.stem}.txt",
-            filetypes=[("Texto", "*.txt")], confirmoverwrite=True,
+        formato = self.formato.get()
+        extensao = FORMATOS[formato]
+        caminho_saida = filedialog.asksaveasfilename(
+            parent=self.janela, title="Salvar transcrição", defaultextension=extensao,
+            initialdir=str(origem.parent), initialfile=f"{origem.stem}{extensao}",
+            filetypes=[(formato, f"*{extensao}")], confirmoverwrite=True,
         )
-        if not destino:
+        if not caminho_saida:
+            return
+        destino = Path(caminho_saida)
+        if destino.suffix.lower() != extensao:
+            messagebox.showerror(
+                "Extensão inválida", f"Salve o arquivo com a extensão {extensao}.", parent=self.janela
+            )
             return
 
         self.ocupado = True
@@ -99,7 +115,7 @@ class Transcritor:
         self.progresso.start(15)
         Thread(
             target=self.executar,
-            args=(origem, Path(destino), self.modelo.get(), IDIOMAS[self.idioma.get()]),
+            args=(origem, destino, self.modelo.get(), IDIOMAS[self.idioma.get()]),
             daemon=True,
         ).start()
         self.janela.after(100, self.verificar_resultado)
@@ -131,7 +147,7 @@ class Transcritor:
 
         mensagem = (
             "Transcrição salva" if encontrou_fala
-            else "Nenhuma fala detectada. Arquivo de texto vazio salvo"
+            else "Nenhuma fala detectada. Arquivo sem trechos salvo"
         )
         self.status.set(f"{mensagem} em {destino}")
 
