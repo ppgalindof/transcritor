@@ -5,7 +5,8 @@ Push-Location -LiteralPath $PSScriptRoot
 try {
     & $Python -m PyInstaller --noconfirm --clean --onefile --windowed --name Transcritor `
         --specpath build --workpath build --distpath dist `
-        --collect-data faster_whisper --collect-binaries ctranslate2 transcritor.py
+        --collect-data faster_whisper --collect-binaries ctranslate2 `
+        --copy-metadata hf-xet transcritor.py
     if ($LASTEXITCODE -ne 0) {
         throw "PyInstaller falhou com código $LASTEXITCODE."
     }
