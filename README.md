@@ -34,20 +34,28 @@ O JSON contém uma lista de trechos com os campos `inicio`, `fim` e `texto`.
 ]
 ```
 
-## Como gerar o executável
+## Como trabalhar em outro computador
 
-No Windows de 64 bits, com Python 3.13 e Tkinter disponíveis, execute no PowerShell a partir da raiz do repositório:
+No Windows x64, instale Git e Python 3.13 de 64 bits com `pip` e Tkinter. No PowerShell, execute os comandos abaixo para clonar o projeto, instalar as dependências e abrir a interface pelo código-fonte.
 
 ```powershell
+git clone https://github.com/ppgalindof/transcritor.git
+cd transcritor
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
+.\.venv\Scripts\python.exe .\transcritor.py
+```
+
+`transcritor.py` contém a interface. `transcricao.py` lê a mídia e gera os arquivos TXT e JSON. `requirements.txt` define as dependências de execução e `requirements-build.txt` acrescenta o PyInstaller. Ambos usam as versões de dependências transitivas registradas em `constraints-windows.txt`.
+
+O ambiente virtual, os modelos, o executável e a pasta `_internal` são gerados ou baixados no computador onde serão usados. O clone traz o código, as dependências declaradas e o script de compilação.
+
+## Como gerar o executável
+
+Após instalar as dependências de compilação, execute na raiz do clone.
+
+```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
 A compilação gera `dist\Transcritor\Transcritor.exe` e a pasta `dist\Transcritor\_internal`. A pasta `_internal` contém o Python e as bibliotecas de execução. Para mover o aplicativo para a raiz do repositório ou outro local, leve o `.exe` e a pasta `_internal` juntos. Os modelos são baixados separadamente ao serem selecionados para transcrição.
-
-Para executar a interface a partir do código-fonte, instale `requirements.txt` no ambiente virtual e execute:
-
-```powershell
-.\.venv\Scripts\python.exe .\transcritor.py
-```

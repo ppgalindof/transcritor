@@ -1,3 +1,4 @@
+-c constraints-windows.txt
 faster-whisper==1.2.1
 # Esta versão do faster-whisper usa metadata_errors, removido no PyAV 19.
 av==18.1.1
